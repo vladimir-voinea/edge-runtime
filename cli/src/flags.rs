@@ -129,6 +129,18 @@ fn get_start_command() -> Command {
         .default_value("examples/main"),
     )
     .arg(
+      arg!(--"functions-config" <Path>)
+        .help("Path to Supabase functions config.toml for native functions gateway mode")
+        .value_parser(value_parser!(PathBuf))
+        .requires("functions-root"),
+    )
+    .arg(
+      arg!(--"functions-root" <Path>)
+        .help("Root directory containing function directories for native functions gateway mode")
+        .value_parser(value_parser!(PathBuf))
+        .requires("functions-config"),
+    )
+    .arg(
       arg!(--"disable-module-cache")
         .help("Disable using module cache")
         .default_value("false")
