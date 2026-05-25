@@ -120,6 +120,38 @@ fn main() -> Result<ExitCode, anyhow::Error> {
             None
           };
 
+        if let Some(functions_config_path) =
+          sub_matches.get_one::<PathBuf>("functions-config").cloned()
+        {
+          if matches!(
+            sub_matches.value_source("main-service"),
+            Some(clap::parser::ValueSource::CommandLine)
+          ) {
+            bail!(
+              "--functions-config is mutually exclusive with --main-service"
+            );
+          }
+
+          if maybe_tls.is_some() {
+            bail!("--tls is not supported with native functions gateway mode");
+          }
+
+          let functions_root = sub_matches
+            .get_one::<PathBuf>("functions-root")
+            .cloned()
+            .context("--functions-root is required with --functions-config")?;
+
+          base::functions_gateway::FunctionsGateway::from_config_path(
+            functions_config_path,
+            functions_root,
+          )
+          .await?
+          .listen(addr)
+          .await?;
+
+          return Ok(ExitCode::SUCCESS);
+        }
+
         let main_service_path = sub_matches
           .get_one::<String>("main-service")
           .cloned()

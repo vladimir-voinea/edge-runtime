@@ -3,6 +3,7 @@ extern crate core;
 mod inspector_server;
 mod timeout;
 
+pub mod functions_gateway;
 pub mod macros;
 pub mod runtime;
 pub mod server;
